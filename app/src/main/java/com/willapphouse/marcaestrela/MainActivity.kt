@@ -1,5 +1,6 @@
 package com.willapphouse.marcaestrela
 
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
@@ -15,6 +16,8 @@ class MainActivity : AppCompatActivity() {
 
     private var isChecked = false
 
+    private lateinit var sharedPreferences: SharedPreferences
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -28,6 +31,19 @@ class MainActivity : AppCompatActivity() {
         imagem = findViewById(R.id.imagem)
         btOnOff = findViewById(R.id.btOnOff)
 
+        sharedPreferences = getSharedPreferences("PREFERENCE_FILE", MODE_PRIVATE)
+        isChecked = sharedPreferences.getBoolean("isChecked", false)
+
+        when (isChecked) {
+            false -> {
+                imagem.setImageResource(android.R.drawable.btn_star_big_off)
+            }
+
+            true -> {
+                imagem.setImageResource(android.R.drawable.btn_star_big_on)
+            }
+        }
+
         btOnOff.setOnClickListener {
             btOnOffOnClick()
         }
@@ -35,15 +51,21 @@ class MainActivity : AppCompatActivity() {
 
     private fun btOnOffOnClick() {
 
-        when ( isChecked ) {
+        when (isChecked) {
             false -> {
                 imagem.setImageResource(android.R.drawable.btn_star_big_on)
                 isChecked = true
             }
+
             true -> {
                 imagem.setImageResource(android.R.drawable.btn_star_big_off)
                 isChecked = false
             }
         }
+
+
+        var editor = sharedPreferences.edit()
+        editor.putBoolean("isChecked", isChecked)
+        editor.apply()
     }
 }
